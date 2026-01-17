@@ -1,0 +1,13 @@
+com/reservation/common/model/Room.class
+com/reservation/common/dto/ApiResponse.class
+com/reservation/common/model/Room$1.class
+com/reservation/common/model/Reservation.class
+com/reservation/common/rmi/ReservationRMI.class
+com/reservation/common/dto/ReservationRequest.class
+com/reservation/common/dto/LoginRequest.class
+com/reservation/common/model/RoomType.class
+com/reservation/common/dto/NotificationMessage$NotificationType.class
+com/reservation/common/model/User.class
+com/reservation/common/model/ReservationStatus.class
+com/reservation/common/dto/NotificationMessage.class
+com/reservation/common/model/UserRole.class

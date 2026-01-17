@@ -1,0 +1,11 @@
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/dto/ApiResponse.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/UserRole.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/dto/NotificationMessage.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/Room.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/rmi/ReservationRMI.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/dto/ReservationRequest.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/Reservation.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/ReservationStatus.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/RoomType.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/model/User.java
+/Users/mustapha/Desktop/Threads Project/meeting-room-reservation/common/src/main/java/com/reservation/common/dto/LoginRequest.java
