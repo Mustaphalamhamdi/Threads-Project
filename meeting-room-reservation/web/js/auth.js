@@ -31,8 +31,7 @@ async function handleLogin(e) {
     errorDiv.textContent = '';
 
     try {
-        // Call SOAP login service via REST proxy or direct SOAP call
-        // For simplicity, we'll use a REST endpoint approach
+        // Use REST authentication endpoint
         const response = await fetch(`${API_CONFIG.REST_BASE_URL}/auth/login`, {
             method: 'POST',
             headers: {
@@ -41,32 +40,28 @@ async function handleLogin(e) {
             body: JSON.stringify({ username, password })
         });
 
-        if (!response.ok) {
-            // If REST auth endpoint doesn't exist, try alternative approach
-            // For demo, we'll authenticate via checking users
-            const loginSuccess = await authenticateUser(username, password);
-            if (loginSuccess) {
-                window.location.href = 'dashboard.html';
-            } else {
-                errorDiv.textContent = 'Invalid username or password';
-            }
-            return;
-        }
-
         const data = await response.json();
-        if (data.success) {
+
+        if (data.success && data.data) {
             setCurrentUser(data.data);
             window.location.href = 'dashboard.html';
         } else {
-            errorDiv.textContent = data.message || 'Login failed';
+            // Fallback to demo login if REST fails
+            const loginSuccess = demoLogin(username, password);
+            if (loginSuccess) {
+                window.location.href = 'dashboard.html';
+            } else {
+                errorDiv.textContent = data.message || 'Invalid username or password';
+            }
         }
     } catch (error) {
-        // Fallback: try alternative authentication
-        const loginSuccess = await authenticateUser(username, password);
+        console.error('Login error:', error);
+        // Fallback to demo login
+        const loginSuccess = demoLogin(username, password);
         if (loginSuccess) {
             window.location.href = 'dashboard.html';
         } else {
-            errorDiv.textContent = 'Invalid username or password';
+            errorDiv.textContent = 'Login failed. Please try again.';
         }
     }
 }
@@ -164,46 +159,25 @@ async function handleRegister(e) {
     successDiv.textContent = '';
 
     try {
-        // Create SOAP request for registration
-        const soapRequest = `<?xml version="1.0" encoding="UTF-8"?>
-        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
-                          xmlns:soap="http://soap.server.reservation.com/">
-            <soapenv:Header/>
-            <soapenv:Body>
-                <soap:registerUser>
-                    <username>${username}</username>
-                    <password>${password}</password>
-                    <email>${email}</email>
-                    <fullName>${fullName}</fullName>
-                </soap:registerUser>
-            </soapenv:Body>
-        </soapenv:Envelope>`;
-
-        const response = await fetch(`${API_CONFIG.SOAP_BASE_URL}/user`, {
+        // Use REST registration endpoint
+        const response = await fetch(`${API_CONFIG.REST_BASE_URL}/auth/register`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'text/xml;charset=UTF-8',
-                'SOAPAction': ''
+                'Content-Type': 'application/json'
             },
-            body: soapRequest
+            body: JSON.stringify({ username, password, email, fullName })
         });
 
-        const text = await response.text();
+        const data = await response.json();
 
-        // Parse SOAP response
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(text, 'text/xml');
-
-        const successElement = xmlDoc.getElementsByTagName('success')[0];
-        if (successElement && successElement.textContent === 'true') {
+        if (data.success) {
             successDiv.textContent = 'Registration successful! You can now login.';
             document.getElementById('registerForm').reset();
             setTimeout(() => {
                 closeRegisterModal();
             }, 2000);
         } else {
-            const messageElement = xmlDoc.getElementsByTagName('message')[0];
-            errorDiv.textContent = messageElement?.textContent || 'Registration failed';
+            errorDiv.textContent = data.message || 'Registration failed';
         }
     } catch (error) {
         console.error('Registration error:', error);

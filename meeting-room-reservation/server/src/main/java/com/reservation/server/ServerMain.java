@@ -2,6 +2,7 @@ package com.reservation.server;
 
 import com.reservation.common.rmi.ReservationRMI;
 import com.reservation.server.dao.DatabaseConnection;
+import com.reservation.server.rest.AuthResource;
 import com.reservation.server.rest.CORSFilter;
 import com.reservation.server.rest.ReservationResource;
 import com.reservation.server.rest.RoomResource;
@@ -130,6 +131,7 @@ public class ServerMain {
             ResourceConfig config = new ResourceConfig();
             config.register(RoomResource.class);
             config.register(ReservationResource.class);
+            config.register(AuthResource.class);
             config.register(CORSFilter.class);
             config.register(JacksonFeature.class);
 

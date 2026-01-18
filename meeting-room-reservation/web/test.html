@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Page</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .pending { background-color: #fff3cd; border-color: #ffeeba; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        pre { background: #f5f5f5; padding: 10px; overflow-x: auto; white-space: pre-wrap; }
+        h1 { color: #333; }
+        h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>Room Reservation System - API Test</h1>
+
+    <div class="test-section pending" id="restTest">
+        <h3>1. REST API Test (GET /api/rooms)</h3>
+        <button onclick="testREST()">Run Test</button>
+        <pre id="restResult">Click "Run Test" to check REST API</pre>
+    </div>
+
+    <div class="test-section pending" id="authTest">
+        <h3>2. REST Auth Test (POST /api/auth/login)</h3>
+        <button onclick="testAuth()">Run Test</button>
+        <pre id="authResult">Click "Run Test" to check authentication</pre>
+    </div>
+
+    <div class="test-section pending" id="createTest">
+        <h3>3. Create Reservation Test (POST /api/reservations)</h3>
+        <button onclick="testCreateReservation()">Run Test</button>
+        <pre id="createResult">Click "Run Test" to check reservation creation</pre>
+    </div>
+
+    <div class="test-section pending" id="createRoomTest">
+        <h3>4. Create Room Test (POST /api/rooms)</h3>
+        <button onclick="testCreateRoom()">Run Test</button>
+        <pre id="createRoomResult">Click "Run Test" to check room creation</pre>
+    </div>
+
+    <div class="test-section">
+        <h3>5. Clear Session & Go to Login</h3>
+        <button onclick="clearAndLogin()">Clear Session & Login</button>
+    </div>
+
+    <script>
+        const REST_URL = 'http://localhost:8081/api';
+        const SOAP_URL = 'http://localhost:8080/soap';
+
+        async function testREST() {
+            const section = document.getElementById('restTest');
+            const result = document.getElementById('restResult');
+            section.className = 'test-section pending';
+            result.textContent = 'Testing...';
+
+            try {
+                const response = await fetch(`${REST_URL}/rooms`);
+                const data = await response.json();
+
+                if (data.success && data.data && data.data.length > 0) {
+                    section.className = 'test-section success';
+                    result.textContent = `SUCCESS! Found ${data.data.length} rooms.\n\nFirst room: ${JSON.stringify(data.data[0], null, 2)}`;
+                } else {
+                    section.className = 'test-section error';
+                    result.textContent = 'FAILED: ' + JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                section.className = 'test-section error';
+                result.textContent = 'ERROR: ' + error.message + '\n\nMake sure the server is running on port 8081';
+            }
+        }
+
+        async function testAuth() {
+            const section = document.getElementById('authTest');
+            const result = document.getElementById('authResult');
+            section.className = 'test-section pending';
+            result.textContent = 'Testing...';
+
+            try {
+                const response = await fetch(`${REST_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'admin',
+                        password: 'admin123'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.data) {
+                    const user = data.data;
+                    section.className = 'test-section success';
+                    result.textContent = `SUCCESS! User authenticated.\n\nUser ID: ${user.id}\nFull Name: ${user.fullName}\nRole: ${user.role}`;
+
+                    // Store user in session for other tests
+                    sessionStorage.setItem('currentUser', JSON.stringify(user));
+                } else {
+                    section.className = 'test-section error';
+                    result.textContent = 'FAILED: ' + (data.message || 'Authentication failed');
+                }
+            } catch (error) {
+                section.className = 'test-section error';
+                result.textContent = 'ERROR: ' + error.message + '\n\nMake sure the server is running on port 8081';
+            }
+        }
+
+        async function testCreateReservation() {
+            const section = document.getElementById('createTest');
+            const result = document.getElementById('createResult');
+            section.className = 'test-section pending';
+            result.textContent = 'Testing...';
+
+            // Get a future date (7 days from now to avoid conflicts)
+            const futureDate = new Date();
+            futureDate.setDate(futureDate.getDate() + 7);
+            const dateStr = futureDate.toISOString().split('T')[0];
+
+            // Use random hour to avoid conflicts
+            const randomHour = Math.floor(Math.random() * 8) + 8; // 8-15
+            const startTime = String(randomHour).padStart(2, '0') + ':00';
+            const endTime = String(randomHour + 1).padStart(2, '0') + ':00';
+
+            const reservationData = {
+                userId: 1,
+                roomId: 2,  // Use room 2 to avoid conflicts with room 1
+                title: 'Test Meeting ' + Date.now(),
+                reservationDate: dateStr,
+                startTime: startTime,
+                endTime: endTime,
+                notes: 'Created by test page'
+            };
+
+            try {
+                const response = await fetch(`${REST_URL}/reservations`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(reservationData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    section.className = 'test-section success';
+                    result.textContent = `SUCCESS! Reservation created.\n\nReservation ID: ${data.data.id}\nRoom: ${data.data.roomName}\nDate: ${dateStr}\nTime: ${startTime} - ${endTime}`;
+                } else {
+                    section.className = 'test-section error';
+                    result.textContent = 'FAILED: ' + (data.message || JSON.stringify(data, null, 2)) + '\n\n(This may happen if the time slot is already booked. Try again.)';
+                }
+            } catch (error) {
+                section.className = 'test-section error';
+                result.textContent = 'ERROR: ' + error.message;
+            }
+        }
+
+        async function testCreateRoom() {
+            const section = document.getElementById('createRoomTest');
+            const result = document.getElementById('createRoomResult');
+            section.className = 'test-section pending';
+            result.textContent = 'Testing...';
+
+            const roomData = {
+                name: 'Test Room ' + Date.now(),
+                roomType: 'SMALL',
+                capacity: 4,
+                hasWhiteboard: true,
+                hasProjector: true,
+                hasVideoConference: false,
+                hasMicrophone: false,
+                hasPresentationScreen: false,
+                description: 'Created by test page'
+            };
+
+            try {
+                const response = await fetch(`${REST_URL}/rooms?adminUserId=1`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(roomData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    section.className = 'test-section success';
+                    result.textContent = `SUCCESS! Room created.\n\nRoom ID: ${data.data.id}\nName: ${data.data.name}\nType: ${data.data.roomType}`;
+                } else {
+                    section.className = 'test-section error';
+                    result.textContent = 'FAILED: ' + (data.message || JSON.stringify(data, null, 2));
+                }
+            } catch (error) {
+                section.className = 'test-section error';
+                result.textContent = 'ERROR: ' + error.message;
+            }
+        }
+
+        function clearAndLogin() {
+            sessionStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Auto-run REST test on load
+        window.onload = function() {
+            testREST();
+        };
+    </script>
+</body>
+</html>

@@ -33,6 +33,11 @@ public class CORSFilter implements ContainerRequestFilter, ContainerResponseFilt
     public void filter(ContainerRequestContext requestContext,
                        ContainerResponseContext responseContext) throws IOException {
 
+        // Skip if already handled by OPTIONS preflight or if headers already exist
+        if (responseContext.getHeaders().containsKey("Access-Control-Allow-Origin")) {
+            return;
+        }
+
         responseContext.getHeaders().add("Access-Control-Allow-Origin", "*");
         responseContext.getHeaders().add("Access-Control-Allow-Headers",
                 "origin, content-type, accept, authorization");
